@@ -1,6 +1,7 @@
 import java.util.Scanner;
 
 public class Game2048 {
+
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
 
@@ -90,3 +91,223 @@ public class Game2048 {
 
         input.close();
     }
+
+    public static void showTable(int[][] board) {
+        int size = board.length;
+
+
+        for (int k = 0; k < size; k++) {
+            System.out.print("-----------");
+        }
+        System.out.println("-");
+
+        for (int i = 0; i < size; i++) {
+
+            for (int pad = 0; pad < 2; pad++) {
+                System.out.print("|");
+                for (int j = 0; j < size; j++) {
+                    System.out.print("          |");
+                }
+                System.out.println();
+            }
+
+
+            System.out.print("|");
+            for (int j = 0; j < size; j++) {
+                if (board[i][j] == 0) {
+                    System.out.print("          |");
+                } else {
+                    System.out.printf("  %6d  |", board[i][j]);
+                }
+            }
+            System.out.println();
+
+
+            for (int pad = 0; pad < 2; pad++) {
+                System.out.print("|");
+                for (int j = 0; j < size; j++) {
+                    System.out.print("          |");
+                }
+                System.out.println();
+            }
+
+            for (int k = 0; k < size; k++) {
+                System.out.print("-----------");
+            }
+            System.out.println("-");
+        }
+    }
+
+    public static int[] slideAndMergeRow(int[] row, int[] pointsEarned) {
+        int size = row.length;
+        int[] out = new int[size];
+
+
+        int index = 0;
+        for (int i = 0; i < size; i++) {
+            if (row[i] != 0) {
+                out[index++] = row[i];
+            }
+        }
+
+
+        for (int i = 0; i < size - 1; i++) {
+            if (out[i] != 0 && out[i] == out[i + 1]) {
+                out[i] *= 2;
+                pointsEarned[0] += out[i];
+                out[i + 1] = 0;
+                i++;
+            }
+        }
+
+        int[] finalOut = new int[size];
+        index = 0;
+        for (int i = 0; i < size; i++) {
+            if (out[i] != 0) {
+                finalOut[index++] = out[i];
+            }
+        }
+        return finalOut;
+    }
+
+    public static int slideLeft(int[][] board) {
+        int[] points = {0};
+        for (int r = 0; r < board.length; r++) {
+            board[r] = slideAndMergeRow(board[r], points);
+        }
+        return points[0];
+    }
+
+    public static int slideRight(int[][] board) {
+        int[] points = {0};
+        for (int r = 0; r < board.length; r++) {
+            board[r] = reverseArray(slideAndMergeRow(reverseArray(board[r]), points));
+        }
+        return points[0];
+    }
+
+    public static int slideUp(int[][] board) {
+        int size = board.length;
+        int[] points = {0};
+        for (int c = 0; c < size; c++) {
+            int[] col = new int[size];
+            for (int r = 0; r < size; r++) {
+                col[r] = board[r][c];
+            }
+            int[] slidCol = slideAndMergeRow(col, points);
+            for (int r = 0; r < size; r++) {
+                board[r][c] = slidCol[r];
+            }
+        }
+        return points[0];
+    }
+
+    public static int slideDown(int[][] board) {
+        int size = board.length;
+        int[] points = {0};
+        for (int c = 0; c < size; c++) {
+            int[] col = new int[size];
+            for (int r = 0; r < size; r++) {
+                col[r] = board[r][c];
+            }
+            int[] finalCol = reverseArray(slideAndMergeRow(reverseArray(col), points));
+            for (int r = 0; r < size; r++) {
+                board[r][c] = finalCol[r];
+            }
+        }
+        return points[0];
+    }
+
+    public static int[] reverseArray(int[] list) {
+        int size = list.length;
+        int[] result = new int[size];
+        for (int i = 0, j = size - 1; i < size; i++, j--) {
+            result[j] = list[i];
+        }
+        return result;
+    }
+
+    public static void spawnTile(int[][] board) {
+        int size = board.length;
+        int emptyCount = 0;
+        for (int r = 0; r < size; r++) {
+            for (int c = 0; c < size; c++) {
+                if (board[r][c] == 0) {
+                    emptyCount++;
+                }
+            }
+        }
+        if (emptyCount == 0) {
+            return;
+        }
+
+        int randomSpot = (int) (Math.random() * emptyCount);
+        int newValue = (Math.random() < 0.9) ? 2 : 4;
+
+        int count = 0;
+        for (int r = 0; r < size; r++) {
+            for (int c = 0; c < size; c++) {
+                if (board[r][c] == 0) {
+                    if (count == randomSpot) {
+                        board[r][c] = newValue;
+                        return;
+                    }
+                    count++;
+                }
+            }
+        }
+    }
+
+    public static boolean canMove(int[][] board) {
+        int size = board.length;
+        for (int r = 0; r < size; r++) {
+            for (int c = 0; c < size; c++) {
+                if (board[r][c] == 0) {
+                    return true;
+                }
+                if (c < size - 1 && board[r][c] == board[r][c + 1]) {
+                    return true;
+                }
+                if (r < size - 1 && board[r][c] == board[r + 1][c]) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean hasTargetTile(int[][] board, int target) {
+        int size = board.length;
+        for (int r = 0; r < size; r++) {
+            for (int c = 0; c < size; c++) {
+                if (board[r][c] >= target) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public static int[][] copyBoard(int[][] source) {
+        int size = source.length;
+        int[][] copy = new int[size][size];
+        for (int r = 0; r < size; r++) {
+            for (int c = 0; c < size; c++) {
+                copy[r][c] = source[r][c];
+            }
+        }
+        return copy;
+    }
+
+    public static boolean areBoardsEqual(int[][] board1, int[][] board2) {
+        int size = board1.length;
+        for (int r = 0; r < size; r++) {
+            for (int c = 0; c < size; c++) {
+                if (board1[r][c] != board2[r][c]) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+}
